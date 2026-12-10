@@ -17,7 +17,16 @@ try:
 except ValueError:
     DEBUG = True
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
+ALLOWED_HOSTS = [host.strip() for host in config(
+    'ALLOWED_HOSTS', default='localhost,127.0.0.1'
+).split(',') if host.strip()]
+# Vercel supplies exact deployment, branch and production domains (no scheme).
+# Keep custom domains in ALLOWED_HOSTS; do not trust arbitrary request hosts.
+if os.environ.get('VERCEL') == '1':
+    for variable in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+        host = os.environ.get(variable, '').strip()
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
 ADMIN_REGISTRATION_CODE = config('ADMIN_REGISTRATION_CODE', default='')
 FRONTEND_URL = config('FRONTEND_URL', default='http://127.0.0.1:5173')
 if not DEBUG and (SECRET_KEY.startswith('django-insecure') or len(SECRET_KEY) < 50):
