@@ -169,8 +169,22 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 27 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 DATA_UPLOAD_MAX_NUMBER_FILES = 5
 if DB_ENGINE != 'django.db.backends.sqlite3':
-    DATABASES['default']['CONN_MAX_AGE'] = 60
+    database = DATABASES['default']
+    supabase_pooler = database['HOST'].endswith('.pooler.supabase.com')
+    transaction_pooler = config('DB_TRANSACTION_POOLER', default=(
+        supabase_pooler and str(database['PORT']) == '6543'
+    ), cast=bool)
+    database['CONN_MAX_AGE'] = config('DB_CONN_MAX_AGE', default=(
+        0 if os.environ.get('VERCEL') == '1' or transaction_pooler else 60
+    ), cast=int)
     DATABASES['default']['CONN_HEALTH_CHECKS'] = True
+    database['OPTIONS'] = {
+        'sslmode': config('DB_SSLMODE', default='require' if supabase_pooler else 'prefer'),
+        'connect_timeout': 10,
+    }
+    if transaction_pooler:
+        database['DISABLE_SERVER_SIDE_CURSORS'] = True
+        database['OPTIONS']['prepare_threshold'] = None
 else:
     DATABASES['default']['OPTIONS'] = {'timeout': 20}
 if config('REDIS_URL', default=''):
