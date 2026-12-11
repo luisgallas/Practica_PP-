@@ -1,1 +1,17 @@
-{"rewrites":[{"source":"/((?!assets/|marca.svg|paisaje.svg|sin-foto.svg).*)","destination":"/index.html"}],"headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"X-Frame-Options","value":"DENY"}]}]}
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://pyhospeda.vercel.app/api/:path*" },
+    { "source": "/media/:path*", "destination": "https://pyhospeda.vercel.app/media/:path*" },
+    { "source": "/((?!api(?:/|$)|media(?:/|$)|assets/|marca.svg|paisaje.svg|sin-foto.svg).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    }
+  ]
+}
