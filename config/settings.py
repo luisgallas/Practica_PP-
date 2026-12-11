@@ -194,6 +194,13 @@ if config('AWS_STORAGE_BUCKET_NAME', default=''):
         'default': {'BACKEND': 'storages.backends.s3.S3Storage', 'OPTIONS': {
             'bucket_name': config('AWS_STORAGE_BUCKET_NAME'),
             'region_name': config('AWS_S3_REGION_NAME', default='us-east-1'),
+            'endpoint_url': config('AWS_S3_ENDPOINT_URL', default=None),
+            'access_key': config('AWS_ACCESS_KEY_ID', default=None),
+            'secret_key': config('AWS_SECRET_ACCESS_KEY', default=None),
+            'addressing_style': config('AWS_S3_ADDRESSING_STYLE', default='path'),
+            'signature_version': 's3v4',
+            'custom_domain': config('AWS_S3_CUSTOM_DOMAIN', default=None),
+            'querystring_auth': config('AWS_QUERYSTRING_AUTH', default=True, cast=bool),
             'default_acl': None, 'file_overwrite': False,
             'object_parameters': {'CacheControl': 'max-age=86400'},
         }},
